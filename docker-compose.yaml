@@ -1,0 +1,64 @@
+services:
+  # Service untuk Database PostgreSQL
+  db:
+    image: postgres:alpine
+    container_name: notes_db
+    restart: unless-stopped # PERUBAHAN 1: Lebih aman untuk development
+    environment:
+      # PERUBAHAN 2: Kredensial sekarang dibaca dari file .env
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_DATABASE}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks: # PERUBAHAN 3: Ditambahkan ke jaringan kustom
+      - notes-net
+    healthcheck: # PERUBAHAN 4: Memastikan database benar-benar siap
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_DATABASE}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Service untuk API Backend
+  backend:
+    container_name: notes_backend
+    build:
+      context: ./backend
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_DATABASE: ${DB_DATABASE}
+    networks:
+      - notes-net
+    depends_on:
+      db: # Backend menunggu sampai healthcheck db berhasil
+        condition: service_healthy
+
+  # Service untuk Frontend
+  frontend:
+    container_name: notes_frontend
+    build:
+      context: ./frontend/frontend
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    networks:
+      - notes-net
+    depends_on:
+      - backend
+
+# Mendefinisikan volume yang akan digunakan
+volumes:
+  postgres_data:
+
+# Mendefinisikan jaringan kustom
+networks:
+  notes-net:
+    driver: bridge
