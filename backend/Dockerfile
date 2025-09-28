@@ -20,4 +20,4 @@ COPY . .
 EXPOSE 3000
 
 # Perintah untuk menjalankan aplikasi saat container dimulai
-CMD ["bun", "run", "src/index.ts"]
+CMD ["bun", "run", "src/main.ts"]

@@ -14,6 +14,16 @@ const pool = new Pool({
 
 // Fungsi untuk membuat tabel jika belum ada
 export const createTable = async () => {
+
+  console.log(
+    {
+      host: process.env.DB_HOST,
+      port: parseInt(process.env.DB_PORT || '5432', 10),
+      user: process.env.DB_USER,
+      password: process.env.DB_PASSWORD,
+      database: process.env.DB_DATABASE,
+  }
+  );
     const client = await pool.connect();
     try {
         await client.query(`

@@ -5,6 +5,8 @@ import { createTable } from './db';
 
 const init = async () => {
   await createTable();
+
+  console.log('Memulai server...');
   
     const server = Hapi.server({
         port: 3000,
